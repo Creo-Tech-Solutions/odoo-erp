@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cost_code_01" model="construction.cost.code">
+        <field name="code">01</field>
+        <field name="name">Preliminaries &amp; Site Establishment</field>
+        <field name="cost_type">other</field>
+    </record>
+    <record id="cost_code_02" model="construction.cost.code">
+        <field name="code">02</field>
+        <field name="name">Demolition &amp; Site Clearing</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_03" model="construction.cost.code">
+        <field name="code">03</field>
+        <field name="name">Earthworks &amp; Excavation</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_04" model="construction.cost.code">
+        <field name="code">04</field>
+        <field name="name">Piling &amp; Footings</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_05" model="construction.cost.code">
+        <field name="code">05</field>
+        <field name="name">Concrete &amp; Formwork</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_06" model="construction.cost.code">
+        <field name="code">06</field>
+        <field name="name">Reinforcement</field>
+        <field name="cost_type">material</field>
+    </record>
+    <record id="cost_code_07" model="construction.cost.code">
+        <field name="code">07</field>
+        <field name="name">Masonry &amp; Blockwork</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_08" model="construction.cost.code">
+        <field name="code">08</field>
+        <field name="name">Structural Steel</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_09" model="construction.cost.code">
+        <field name="code">09</field>
+        <field name="name">Carpentry &amp; Framing</field>
+        <field name="cost_type">labour</field>
+    </record>
+    <record id="cost_code_10" model="construction.cost.code">
+        <field name="code">10</field>
+        <field name="name">Roofing &amp; Guttering</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_11" model="construction.cost.code">
+        <field name="code">11</field>
+        <field name="name">Windows, Doors &amp; Glazing</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_12" model="construction.cost.code">
+        <field name="code">12</field>
+        <field name="name">Waterproofing</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_13" model="construction.cost.code">
+        <field name="code">13</field>
+        <field name="name">Plumbing &amp; Drainage</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_14" model="construction.cost.code">
+        <field name="code">14</field>
+        <field name="name">Electrical &amp; Data</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_15" model="construction.cost.code">
+        <field name="code">15</field>
+        <field name="name">Mechanical &amp; HVAC</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_16" model="construction.cost.code">
+        <field name="code">16</field>
+        <field name="name">Fire Services</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_17" model="construction.cost.code">
+        <field name="code">17</field>
+        <field name="name">Plasterboard &amp; Linings</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_18" model="construction.cost.code">
+        <field name="code">18</field>
+        <field name="name">Joinery &amp; Cabinetry</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_19" model="construction.cost.code">
+        <field name="code">19</field>
+        <field name="name">Tiling</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_20" model="construction.cost.code">
+        <field name="code">20</field>
+        <field name="name">Painting</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_21" model="construction.cost.code">
+        <field name="code">21</field>
+        <field name="name">Floor Coverings</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_22" model="construction.cost.code">
+        <field name="code">22</field>
+        <field name="name">External Works &amp; Landscaping</field>
+        <field name="cost_type">subcontract</field>
+    </record>
+    <record id="cost_code_23" model="construction.cost.code">
+        <field name="code">23</field>
+        <field name="name">Plant &amp; Equipment Hire</field>
+        <field name="cost_type">plant</field>
+    </record>
+    <record id="cost_code_24" model="construction.cost.code">
+        <field name="code">24</field>
+        <field name="name">Site Labour</field>
+        <field name="cost_type">labour</field>
+    </record>
+    <record id="cost_code_25" model="construction.cost.code">
+        <field name="code">25</field>
+        <field name="name">Materials (General)</field>
+        <field name="cost_type">material</field>
+    </record>
+    <record id="cost_code_90" model="construction.cost.code">
+        <field name="code">90</field>
+        <field name="name">Contingency</field>
+        <field name="cost_type">other</field>
+    </record>
+</odoo>

@@ -1,0 +1,13 @@
+id,name,model_id,group_id/id,operation,domain
+access_construction_contract_item_user,construction.contract.item user,construction.contract.item,construction.group_construction_user,r,
+access_construction_contract_item_manager,construction.contract.item manager,construction.contract.item,construction.group_construction_manager,crud,
+access_construction_variation_user,construction.variation user,construction.variation,construction.group_construction_user,cru,
+access_construction_variation_manager,construction.variation manager,construction.variation,construction.group_construction_manager,crud,
+access_construction_progress_claim_user,construction.progress.claim user,construction.progress.claim,construction.group_construction_user,r,
+access_construction_progress_claim_manager,construction.progress.claim manager,construction.progress.claim,construction.group_construction_manager,crud,
+access_construction_progress_claim_line_user,construction.progress.claim.line user,construction.progress.claim.line,construction.group_construction_user,r,
+access_construction_progress_claim_line_manager,construction.progress.claim.line manager,construction.progress.claim.line,construction.group_construction_manager,crud,
+access_construction_retention_release_manager,construction.retention.release manager,construction.retention.release,construction.group_construction_manager,crud,
+rule_construction_contract_item_company,construction.contract.item: multi-company,construction.contract.item,,crud,"[('company_id', 'in', company_ids)]"
+rule_construction_variation_company,construction.variation: multi-company,construction.variation,,crud,"[('company_id', 'in', company_ids)]"
+rule_construction_progress_claim_company,construction.progress.claim: multi-company,construction.progress.claim,,crud,"[('company_id', 'in', company_ids)]"

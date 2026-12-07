@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form" model="ir.ui.view">
+        <field name="name">purchase.order.form.inherit.construction</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_ref" position="after">
+                <field name="construction_job_id"/>
+            </field>
+            <xpath expr="//field[@name='order_line']/list/field[@name='analytic_distribution']" position="before">
+                <field name="construction_job_id" optional="show"/>
+                <field name="construction_cost_code_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_view_search" model="ir.ui.view">
+        <field name="name">purchase.order.search.inherit.construction</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_search"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="construction_job_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="construction_purchase_order_action" model="ir.actions.act_window">
+        <field name="name">Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('construction_job_id', '!=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Order materials for a job</p>
+            <p>Set the job and cost code on each line: confirmed orders are committed against the job budget.</p>
+        </field>
+    </record>
+
+    <menuitem id="construction_purchase_order_menu" action="construction_purchase_order_action"
+              parent="construction_menu_commercial" sequence="40"/>
+</odoo>

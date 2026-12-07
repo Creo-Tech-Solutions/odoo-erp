@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_progress_claim_document">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang)"/>
+            <t t-set="address">
+                <div t-field="o.partner_id" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
+            </t>
+            <div class="page">
+                <h2>Payment Claim <span t-field="o.name"/></h2>
+                <div class="row mt-3 mb-3">
+                    <div class="col-6">
+                        <strong>Project:</strong> <span t-field="o.project_id"/><br/>
+                        <t t-if="o.project_id.site_street">
+                            <strong>Site:</strong> <span t-field="o.project_id.site_street"/>,
+                            <span t-field="o.project_id.site_city"/> <span t-field="o.project_id.site_state_id.code"/> <span t-field="o.project_id.site_zip"/><br/>
+                        </t>
+                        <t t-if="o.project_id.contract_reference"><strong>Contract:</strong> <span t-field="o.project_id.contract_reference"/><br/></t>
+                    </div>
+                    <div class="col-6">
+                        <strong>Claim No.:</strong> <span t-field="o.claim_number"/><br/>
+                        <strong>Claim Date:</strong> <span t-field="o.claim_date"/><br/>
+                        <strong>Work Completed To:</strong> <span t-field="o.period_end"/><br/>
+                        <strong>Payment Due:</strong> <span t-field="o.due_date"/>
+                    </div>
+                </div>
+                <table class="table table-sm o_main_table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th class="text-end">Contract Value</th>
+                            <th class="text-end">% Complete</th>
+                            <th class="text-end">Value to Date</th>
+                            <th class="text-end">Previously Claimed</th>
+                            <th class="text-end">This Claim</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o.line_ids" t-as="line">
+                            <td><span t-field="line.name"/></td>
+                            <td class="text-end"><span t-field="line.contract_value"/></td>
+                            <td class="text-end"><span t-out="'%.1f' % line.percent_complete"/>%</td>
+                            <td class="text-end"><span t-field="line.value_to_date"/></td>
+                            <td class="text-end"><span t-field="line.previous_value"/></td>
+                            <td class="text-end"><span t-field="line.this_period_value"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="row justify-content-end">
+                    <div class="col-6">
+                        <table class="table table-sm">
+                            <tr><td>Contract sum (incl. approved variations)</td><td class="text-end"><span t-field="o.contract_value"/></td></tr>
+                            <tr><td>Work completed to date</td><td class="text-end"><span t-field="o.gross_to_date"/></td></tr>
+                            <tr><td>Less previous claims</td><td class="text-end"><span t-field="o.previous_gross"/></td></tr>
+                            <tr><td>Gross value this claim</td><td class="text-end"><span t-field="o.this_period_gross"/></td></tr>
+                            <tr><td>Less retention this claim</td><td class="text-end"><span t-field="o.retention_this_claim"/></td></tr>
+                            <tr class="fw-bold"><td>Amount claimed (excl. GST)</td><td class="text-end"><span t-field="o.net_claim"/></td></tr>
+                        </table>
+                    </div>
+                </div>
+                <p t-if="o.sopa_statement" class="mt-4 fw-bold">
+                    This is a payment claim made under the Building and Construction Industry Security of Payment Act
+                    applicable in the state where the work is carried out.
+                </p>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_progress_claim">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="construction_contract.report_progress_claim_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>

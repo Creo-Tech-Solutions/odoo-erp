@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_construction_subcontract_claim_user,construction.subcontract.claim user,construction.subcontract.claim,construction.group_construction_user,r,
+access_construction_subcontract_claim_manager,construction.subcontract.claim manager,construction.subcontract.claim,construction.group_construction_manager,crud,
+access_construction_subcontract_claim_line_user,construction.subcontract.claim.line user,construction.subcontract.claim.line,construction.group_construction_user,r,
+access_construction_subcontract_claim_line_manager,construction.subcontract.claim.line manager,construction.subcontract.claim.line,construction.group_construction_manager,crud,
+rule_construction_subcontract_claim_company,construction.subcontract.claim: multi-company,construction.subcontract.claim,,crud,"[('company_id', 'in', company_ids)]"

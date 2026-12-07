@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="construction_budget_line_view_list" model="ir.ui.view">
+        <field name="name">construction.budget.line.list</field>
+        <field name="model">construction.budget.line</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-danger="variance &lt; 0">
+                <field name="sequence" widget="handle"/>
+                <field name="project_id" column_invisible="context.get('default_project_id')"/>
+                <field name="cost_code_id"/>
+                <field name="name" optional="show"/>
+                <field name="cost_type" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="original_budget" sum="Total"/>
+                <field name="budget_adjustment" sum="Total" optional="show"/>
+                <field name="revised_budget" sum="Total"/>
+                <field name="committed_cost" sum="Total"/>
+                <field name="actual_cost" sum="Total"/>
+                <field name="percent_spent" widget="progressbar" optional="show"/>
+                <field name="forecast_override" optional="hide"/>
+                <field name="forecast_cost" sum="Total"/>
+                <field name="variance" sum="Total" decoration-danger="variance &lt; 0" decoration-success="variance &gt; 0"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="construction_budget_line_view_pivot" model="ir.ui.view">
+        <field name="name">construction.budget.line.pivot</field>
+        <field name="model">construction.budget.line</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="cost_code_id" type="row"/>
+                <field name="original_budget" type="measure"/>
+                <field name="revised_budget" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="construction_budget_line_view_search" model="ir.ui.view">
+        <field name="name">construction.budget.line.search</field>
+        <field name="model">construction.budget.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="project_id"/>
+                <field name="cost_code_id"/>
+                <filter name="group_project" string="Job" context="{'group_by': 'project_id'}"/>
+                <filter name="group_cost_type" string="Cost Type" context="{'group_by': 'cost_type'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="construction_budget_line_action" model="ir.actions.act_window">
+        <field name="name">Job Budgets</field>
+        <field name="res_model">construction.budget.line</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="context">{'search_default_group_project': 1}</field>
+    </record>
+
+    <menuitem id="construction_budget_line_menu" action="construction_budget_line_action"
+              parent="construction_menu_jobs" sequence="30"/>
+</odoo>

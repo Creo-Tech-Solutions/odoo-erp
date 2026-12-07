@@ -1,0 +1,20 @@
+id,name,model_id,group_id/id,operation,domain
+access_construction_site_diary_user,construction.site.diary user,construction.site.diary,construction.group_construction_user,cru,
+access_construction_site_diary_manager,construction.site.diary manager,construction.site.diary,construction.group_construction_manager,crud,
+access_construction_site_diary_labour_user,construction.site.diary.labour user,construction.site.diary.labour,construction.group_construction_user,crud,
+access_construction_site_diary_labour_manager,construction.site.diary.labour manager,construction.site.diary.labour,construction.group_construction_manager,crud,
+access_construction_rfi_user,construction.rfi user,construction.rfi,construction.group_construction_user,cru,
+access_construction_rfi_manager,construction.rfi manager,construction.rfi,construction.group_construction_manager,crud,
+access_construction_defect_user,construction.defect user,construction.defect,construction.group_construction_user,cru,
+access_construction_defect_manager,construction.defect manager,construction.defect,construction.group_construction_manager,crud,
+access_construction_safety_incident_user,construction.safety.incident user,construction.safety.incident,construction.group_construction_user,cru,
+access_construction_safety_incident_manager,construction.safety.incident manager,construction.safety.incident,construction.group_construction_manager,crud,
+access_construction_toolbox_talk_user,construction.toolbox.talk user,construction.toolbox.talk,construction.group_construction_user,cru,
+access_construction_toolbox_talk_manager,construction.toolbox.talk manager,construction.toolbox.talk,construction.group_construction_manager,crud,
+access_construction_toolbox_talk_attendee_user,construction.toolbox.talk.attendee user,construction.toolbox.talk.attendee,construction.group_construction_user,crud,
+access_construction_toolbox_talk_attendee_manager,construction.toolbox.talk.attendee manager,construction.toolbox.talk.attendee,construction.group_construction_manager,crud,
+rule_construction_site_diary_company,construction.site.diary: multi-company,construction.site.diary,,crud,"[('company_id', 'in', company_ids)]"
+rule_construction_rfi_company,construction.rfi: multi-company,construction.rfi,,crud,"[('company_id', 'in', company_ids)]"
+rule_construction_defect_company,construction.defect: multi-company,construction.defect,,crud,"[('company_id', 'in', company_ids)]"
+rule_construction_safety_incident_company,construction.safety.incident: multi-company,construction.safety.incident,,crud,"[('company_id', 'in', company_ids)]"
+rule_construction_toolbox_talk_company,construction.toolbox.talk: multi-company,construction.toolbox.talk,,crud,"[('company_id', 'in', company_ids)]"

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="construction_estimate_view_form" model="ir.ui.view">
+        <field name="name">construction.estimate.form</field>
+        <field name="model">construction.estimate</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" string="Submit Tender" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_mark_won" string="Mark as Won" type="object" class="btn-primary" invisible="state not in ('draft', 'submitted')"
+                            confirm="This creates (or updates) the job, loads the cost into the job budget and sets the contract sum. Continue?"/>
+                    <button name="action_mark_lost" string="Mark as Lost" type="object" invisible="state not in ('draft', 'submitted')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state not in ('submitted', 'lost')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,won"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Won" bg_color="text-bg-success" invisible="state != 'won'"/>
+                    <widget name="web_ribbon" title="Lost" bg_color="text-bg-danger" invisible="state != 'lost'"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h2><field name="title" placeholder="e.g. Two-storey residence, 12 Smith St"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="project_id" readonly="state == 'won'"/>
+                            <field name="estimator_id"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="tender_due_date"/>
+                            <field name="validity_days"/>
+                            <field name="default_markup"/>
+                            <field name="lost_reason" invisible="state != 'lost'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="boq" string="Bill of Quantities">
+                            <button name="action_apply_default_markup" type="object" string="Apply default markup to all lines"
+                                    class="btn-link ps-0" invisible="state == 'won'"/>
+                            <field name="line_ids" readonly="state == 'won'" context="{'default_estimate_id': id}">
+                                <list editable="bottom">
+                                    <control>
+                                        <create name="add_line_control" string="Add a line"/>
+                                        <create name="add_section_control" string="Add a trade section" context="{'default_display_type': 'line_section'}"/>
+                                        <create name="add_note_control" string="Add a note" context="{'default_display_type': 'line_note'}"/>
+                                    </control>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="display_type" column_invisible="True"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="cost_code_id" required="not display_type"/>
+                                    <field name="product_id" optional="hide"/>
+                                    <field name="name" widget="section_and_note_text"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id" optional="show"/>
+                                    <field name="unit_cost"/>
+                                    <field name="cost_total" sum="Total Cost"/>
+                                    <field name="markup_percent"/>
+                                    <field name="sell_total" sum="Tender Price"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="cost_total"/>
+                                <field name="margin_total"/>
+                                <field name="margin_percent" widget="percentage" options="{'digits': [16, 1]}" string="Margin" invisible="1"/>
+                                <field name="sell_total" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page name="scope" string="Inclusions &amp; Exclusions">
+                            <group>
+                                <field name="inclusions" placeholder="What is included in the tender price..."/>
+                                <field name="exclusions" placeholder="e.g. Council fees, rock excavation, provisional sums..."/>
+                                <field name="notes"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="construction_estimate_view_list" model="ir.ui.view">
+        <field name="name">construction.estimate.list</field>
+        <field name="model">construction.estimate</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'won'" decoration-muted="state == 'lost'">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="partner_id"/>
+                <field name="project_id" optional="show"/>
+                <field name="estimator_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="date"/>
+                <field name="tender_due_date" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="cost_total" sum="Total"/>
+                <field name="sell_total" sum="Total"/>
+                <field name="margin_percent" string="Margin %" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'submitted'" decoration-success="state == 'won'" decoration-danger="state == 'lost'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="construction_estimate_view_search" model="ir.ui.view">
+        <field name="name">construction.estimate.search</field>
+        <field name="model">construction.estimate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="partner_id"/>
+                <field name="project_id"/>
+                <filter name="open" string="Open Tenders" domain="[('state', 'in', ('draft', 'submitted'))]"/>
+                <filter name="won" string="Won" domain="[('state', '=', 'won')]"/>
+                <filter name="lost" string="Lost" domain="[('state', '=', 'lost')]"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_estimator" string="Estimator" context="{'group_by': 'estimator_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="construction_estimate_view_graph" model="ir.ui.view">
+        <field name="name">construction.estimate.graph</field>
+        <field name="model">construction.estimate</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="state"/>
+                <field name="sell_total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="construction_estimate_action" model="ir.actions.act_window">
+        <field name="name">Estimates &amp; Tenders</field>
+        <field name="res_model">construction.estimate</field>
+        <field name="view_mode">list,form,graph</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Price your first tender</p>
+            <p>Build a bill of quantities by cost code, apply markup and submit. When you win, the job and its budget are created for you.</p>
+        </field>
+    </record>
+
+    <menuitem id="construction_estimate_menu" action="construction_estimate_action"
+              parent="construction_menu_estimating" sequence="10"/>
+</odoo>

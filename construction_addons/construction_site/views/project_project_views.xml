@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_project_view_form_construction" model="ir.ui.view">
+        <field name="name">project.project.form.construction.inherit.site</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="construction.project_project_view_form_construction"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button class="oe_stat_button" type="object" name="action_view_site_diaries" icon="fa-book">
+                    <field string="Site Diaries" name="site_diary_count" widget="statinfo"/>
+                </button>
+                <button class="oe_stat_button" type="object" name="action_view_rfis" icon="fa-question-circle">
+                    <field string="Open RFIs" name="open_rfi_count" widget="statinfo"/>
+                </button>
+                <button class="oe_stat_button" type="object" name="action_view_defects" icon="fa-wrench">
+                    <field string="Open Defects" name="open_defect_count" widget="statinfo"/>
+                </button>
+                <button class="oe_stat_button" type="object" name="action_view_incidents" icon="fa-medkit">
+                    <field string="Incidents" name="incident_count" widget="statinfo"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="construction_retention_release_view_form" model="ir.ui.view">
+        <field name="name">construction.retention.release.form</field>
+        <field name="model">construction.retention.release</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="project_id"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="retention_held"/>
+                    <field name="release_type" widget="radio"/>
+                    <field name="amount"/>
+                    <field name="date"/>
+                </group>
+                <p class="text-muted">A draft invoice is created for the released retention (no GST: it was charged on the original claims).</p>
+                <footer>
+                    <button name="action_release" string="Create Invoice" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

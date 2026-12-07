@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dedicated construction job form (primary, independent from the generic project form) -->
+    <record id="project_project_view_form_construction" model="ir.ui.view">
+        <field name="name">project.project.form.construction</field>
+        <field name="model">project.project</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="Job">
+                <header>
+                    <button name="action_phase_preconstruction" string="Start Pre-Construction" type="object" class="btn-primary"
+                            invisible="construction_phase != 'tender'" groups="construction.group_construction_manager"/>
+                    <button name="action_phase_construction" string="Start Construction" type="object" class="btn-primary"
+                            invisible="construction_phase != 'preconstruction'" groups="construction.group_construction_manager"/>
+                    <button name="action_phase_practical_completion" string="Practical Completion" type="object" class="btn-primary"
+                            invisible="construction_phase != 'construction'" groups="construction.group_construction_manager"/>
+                    <button name="action_phase_defects_liability" string="Start DLP" type="object"
+                            invisible="construction_phase != 'practical_completion'" groups="construction.group_construction_manager"/>
+                    <button name="action_phase_closed" string="Final Completion" type="object"
+                            invisible="construction_phase != 'defects_liability'" groups="construction.group_construction_manager"/>
+                    <field name="construction_phase" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_view_tasks" icon="fa-tasks">
+                            <field string="Programme" name="task_count" widget="statinfo"/>
+                        </button>
+                        <button class="oe_stat_button" type="object" name="action_view_construction_budget" icon="fa-calculator">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="budget_total" widget="monetary" options="{'currency_field': 'currency_id'}" nolabel="1"/></span>
+                                <span class="o_stat_text">Budget</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" type="object" name="action_view_job_cost_report" icon="fa-bar-chart">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="percent_cost_spent" widget="integer" nolabel="1"/>%</span>
+                                <span class="o_stat_text">Cost Spent</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" type="object" name="action_view_construction_purchases" icon="fa-shopping-cart">
+                            <field string="Purchases" name="purchase_order_count" widget="statinfo"/>
+                        </button>
+                        <button class="oe_stat_button" type="object" name="action_view_construction_estimates" icon="fa-calculator"
+                                invisible="not estimate_count">
+                            <field string="Estimates" name="estimate_count" widget="statinfo"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <div class="text-muted"><field name="job_number" readonly="1" placeholder="Job number assigned on save"/></div>
+                        <h1><field name="name" placeholder="e.g. Smith Residence – 2 Storey New Build"/></h1>
+                    </div>
+                    <field name="is_construction_job" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <group name="main">
+                        <group name="client" string="Client &amp; Site">
+                            <field name="partner_id" string="Client" widget="res_partner_many2one"/>
+                            <label for="site_street" string="Site Address"/>
+                            <div class="o_address_format">
+                                <field name="site_street" placeholder="Street..." class="o_address_street"/>
+                                <field name="site_street2" placeholder="Street 2..." class="o_address_street"/>
+                                <field name="site_city" placeholder="Suburb" class="o_address_city"/>
+                                <field name="site_state_id" placeholder="State" class="o_address_state" options="{'no_open': True, 'no_quick_create': True}"/>
+                                <field name="site_zip" placeholder="Postcode" class="o_address_zip"/>
+                                <field name="site_country_id" placeholder="Country" class="o_address_country" options="{'no_open': True, 'no_create': True}"/>
+                            </div>
+                            <field name="lot_details"/>
+                            <field name="building_permit"/>
+                        </group>
+                        <group name="contract" string="Contract">
+                            <field name="contract_type"/>
+                            <field name="contract_reference"/>
+                            <field name="contract_date"/>
+                            <field name="contract_sum"/>
+                            <field name="revised_contract_sum"/>
+                        </group>
+                    </group>
+                    <group name="financial_summary" string="Job Cost Summary" col="4">
+                        <field name="budget_total"/>
+                        <field name="committed_cost"/>
+                        <field name="actual_cost"/>
+                        <field name="forecast_cost"/>
+                        <field name="cost_variance" decoration-danger="cost_variance &lt; 0" decoration-success="cost_variance &gt;= 0"/>
+                        <field name="forecast_margin" decoration-danger="forecast_margin &lt; 0"/>
+                        <field name="forecast_margin_percent" string="Forecast Margin %" widget="float" options="{'digits': [16, 1]}"/>
+                    </group>
+                    <notebook>
+                        <page name="budget" string="Budget">
+                            <field name="budget_line_ids" context="{'default_project_id': id}">
+                                <list editable="bottom" decoration-danger="variance &lt; 0">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="cost_code_id"/>
+                                    <field name="name" optional="hide"/>
+                                    <field name="original_budget" sum="Total"/>
+                                    <field name="budget_adjustment" sum="Total" optional="show"/>
+                                    <field name="revised_budget" sum="Total"/>
+                                    <field name="committed_cost" sum="Total"/>
+                                    <field name="actual_cost" sum="Total"/>
+                                    <field name="percent_spent" widget="progressbar" optional="show"/>
+                                    <field name="forecast_override" optional="hide"/>
+                                    <field name="forecast_cost" sum="Total"/>
+                                    <field name="variance" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="programme" string="Programme &amp; DLP">
+                            <group>
+                                <group string="Programme">
+                                    <field name="date_start" string="Site Start"/>
+                                    <field name="practical_completion_date"/>
+                                    <field name="actual_practical_completion_date"/>
+                                </group>
+                                <group string="Defects Liability">
+                                    <field name="dlp_months"/>
+                                    <field name="dlp_end_date"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page name="team" string="Team">
+                            <group>
+                                <group string="Builder">
+                                    <field name="user_id" string="Project Manager" widget="many2one_avatar_user"/>
+                                    <field name="site_manager_id" widget="many2one_avatar_user"/>
+                                    <field name="contract_admin_id" widget="many2one_avatar_user"/>
+                                    <field name="estimator_id" widget="many2one_avatar_user"/>
+                                </group>
+                                <group string="Client Side">
+                                    <field name="superintendent_id"/>
+                                    <field name="architect_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page name="settings" string="Settings">
+                            <group>
+                                <group>
+                                    <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                                    <field name="account_id" string="Analytic Account" groups="analytic.group_analytic_accounting"/>
+                                    <field name="allow_timesheets"/>
+                                </group>
+                                <group>
+                                    <field name="privacy_visibility" widget="radio"/>
+                                    <field name="company_id" groups="base.group_multi_company"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="project_project_view_kanban_construction" model="ir.ui.view">
+        <field name="name">project.project.kanban.construction</field>
+        <field name="model">project.project</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="construction_phase" class="o_construction_job_kanban" sample="1" quick_create="false">
+                <field name="currency_id"/>
+                <field name="site_city"/>
+                <field name="forecast_margin"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex">
+                            <field name="job_number" class="text-muted small me-2"/>
+                            <field name="contract_type" class="ms-auto badge text-bg-light"/>
+                        </div>
+                        <field name="name" class="fw-bold fs-5"/>
+                        <field name="partner_id" class="text-muted"/>
+                        <span t-if="record.site_city.raw_value" class="text-muted small">
+                            <i class="fa fa-map-marker me-1" role="img" aria-label="Site" title="Site"/><field name="site_city"/>
+                        </span>
+                        <div class="mt-2 small">
+                            <div class="d-flex justify-content-between">
+                                <span>Contract</span><field name="revised_contract_sum" widget="monetary"/>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Forecast cost</span><field name="forecast_cost" widget="monetary"/>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Margin</span>
+                                <span t-att-class="record.forecast_margin.raw_value &lt; 0 ? 'text-danger fw-bold' : 'text-success fw-bold'">
+                                    <field name="forecast_margin_percent" widget="float" options="{'digits': [16, 1]}"/>%
+                                </span>
+                            </div>
+                        </div>
+                        <field name="percent_cost_spent" widget="progressbar" class="mt-1"/>
+                        <footer>
+                            <field name="practical_completion_date" class="small text-muted"/>
+                            <field name="user_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="project_project_view_list_construction" model="ir.ui.view">
+        <field name="name">project.project.list.construction</field>
+        <field name="model">project.project</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="job_number"/>
+                <field name="name"/>
+                <field name="partner_id" string="Client"/>
+                <field name="site_city" optional="show"/>
+                <field name="construction_phase" widget="badge"/>
+                <field name="contract_type" optional="hide"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="revised_contract_sum"/>
+                <field name="budget_total" optional="show"/>
+                <field name="committed_cost" optional="hide"/>
+                <field name="actual_cost"/>
+                <field name="forecast_cost" optional="show"/>
+                <field name="forecast_margin_percent" string="Margin %" decoration-danger="forecast_margin_percent &lt; 0"/>
+                <field name="practical_completion_date" optional="show"/>
+                <field name="dlp_end_date" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="project_project_view_search_construction" model="ir.ui.view">
+        <field name="name">project.project.search.construction</field>
+        <field name="model">project.project</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('job_number', 'ilike', self)]"/>
+                <field name="partner_id" string="Client"/>
+                <field name="site_city"/>
+                <field name="user_id"/>
+                <filter name="my_jobs" string="My Jobs" domain="['|', '|', ('user_id', '=', uid), ('site_manager_id', '=', uid), ('estimator_id', '=', uid)]"/>
+                <separator/>
+                <filter name="active_jobs" string="Active" domain="[('construction_phase', 'in', ('preconstruction', 'construction', 'practical_completion'))]"/>
+                <filter name="in_dlp" string="In Defects Liability" domain="[('construction_phase', '=', 'defects_liability')]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <filter name="group_phase" string="Phase" context="{'group_by': 'construction_phase'}"/>
+                <filter name="group_pm" string="Project Manager" context="{'group_by': 'user_id'}"/>
+                <filter name="group_client" string="Client" context="{'group_by': 'partner_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="construction_job_action" model="ir.actions.act_window">
+        <field name="name">Jobs</field>
+        <field name="res_model">project.project</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('is_construction_job', '=', True)]</field>
+        <field name="context">{'default_is_construction_job': True, 'default_allow_timesheets': True}</field>
+        <field name="search_view_id" ref="project_project_view_search_construction"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first construction job</p>
+            <p>Jobs hold the contract, budget, programme, purchases, claims and site records for one build. Win an estimate to create one automatically.</p>
+        </field>
+    </record>
+
+    <record id="construction_job_action_view_kanban" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="project_project_view_kanban_construction"/>
+        <field name="act_window_id" ref="construction_job_action"/>
+    </record>
+    <record id="construction_job_action_view_list" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="project_project_view_list_construction"/>
+        <field name="act_window_id" ref="construction_job_action"/>
+    </record>
+    <record id="construction_job_action_view_form" model="ir.actions.act_window.view">
+        <field name="sequence">3</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="project_project_view_form_construction"/>
+        <field name="act_window_id" ref="construction_job_action"/>
+    </record>
+
+    <menuitem id="construction_job_menu" action="construction_job_action"
+              parent="construction_menu_jobs" sequence="10"/>
+</odoo>

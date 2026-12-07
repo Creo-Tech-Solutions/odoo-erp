@@ -1,0 +1,15 @@
+id,name,model_id,group_id/id,operation,domain
+access_construction_cost_code_user,construction.cost.code user,construction.cost.code,group_construction_user,r,
+access_construction_cost_code_manager,construction.cost.code manager,construction.cost.code,group_construction_manager,crud,
+access_construction_cost_code_purchase,construction.cost.code purchase,construction.cost.code,purchase.group_purchase_user,r,
+access_construction_cost_code_account,construction.cost.code invoicing,construction.cost.code,account.group_account_invoice,r,
+access_construction_budget_line_user,construction.budget.line user,construction.budget.line,group_construction_user,r,
+access_construction_budget_line_manager,construction.budget.line manager,construction.budget.line,group_construction_manager,crud,
+access_construction_estimate_user,construction.estimate user,construction.estimate,group_construction_user,cru,
+access_construction_estimate_manager,construction.estimate manager,construction.estimate,group_construction_manager,crud,
+access_construction_estimate_line_user,construction.estimate.line user,construction.estimate.line,group_construction_user,crud,
+access_construction_job_cost_report_user,construction.job.cost.report user,construction.job.cost.report,group_construction_user,r,
+rule_construction_cost_code_company,construction.cost.code: multi-company,construction.cost.code,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_construction_budget_line_company,construction.budget.line: multi-company,construction.budget.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_construction_estimate_company,construction.estimate: multi-company,construction.estimate,,crud,"[('company_id', 'in', company_ids)]"
+rule_construction_job_cost_report_company,construction.job.cost.report: multi-company,construction.job.cost.report,,r,"[('company_id', 'in', company_ids)]"

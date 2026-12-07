@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="construction_variation_view_form" model="ir.ui.view">
+        <field name="name">construction.variation.form</field>
+        <field name="model">construction.variation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" string="Submit to Client" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary" invisible="state not in ('draft', 'submitted')"
+                            groups="construction.group_construction_manager"
+                            confirm="Approving adds this variation to the contract sum, the claim schedule and the job budget. Continue?"/>
+                    <button name="action_reject" string="Reject" type="object" invisible="state != 'submitted'"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state not in ('rejected', 'cancelled')"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state not in ('draft', 'submitted')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Approved" bg_color="text-bg-success" invisible="state != 'approved'"/>
+                    <widget name="web_ribbon" title="Rejected" bg_color="text-bg-danger" invisible="state != 'rejected'"/>
+                    <div class="oe_title">
+                        <div class="text-muted"><field name="name" readonly="1"/></div>
+                        <h1><field name="title" placeholder="e.g. Upgrade kitchen benchtops to stone"/></h1>
+                    </div>
+                    <group>
+                        <group string="Variation">
+                            <field name="project_id" readonly="state == 'approved'"/>
+                            <field name="partner_id"/>
+                            <field name="date"/>
+                            <field name="origin"/>
+                            <field name="client_reference"/>
+                        </group>
+                        <group string="Value &amp; Time">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount" readonly="state == 'approved'"/>
+                            <field name="cost_estimate" readonly="state == 'approved'"/>
+                            <field name="cost_code_id" readonly="state == 'approved'" required="cost_estimate"/>
+                            <field name="margin"/>
+                            <field name="time_extension_days" readonly="state == 'approved'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Approval">
+                            <field name="submitted_date"/>
+                            <field name="approved_date"/>
+                            <field name="approved_by"/>
+                            <field name="rejection_reason" invisible="state != 'rejected'"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Describe the change in scope, reason and any assumptions..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="construction_variation_view_list" model="ir.ui.view">
+        <field name="name">construction.variation.list</field>
+        <field name="model">construction.variation</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('rejected', 'cancelled')">
+                <field name="name"/>
+                <field name="project_id" column_invisible="context.get('default_project_id')"/>
+                <field name="title"/>
+                <field name="date"/>
+                <field name="origin" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount" sum="Total"/>
+                <field name="cost_estimate" sum="Total" optional="show"/>
+                <field name="margin" optional="hide"/>
+                <field name="time_extension_days" string="EOT Days" sum="Total" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'submitted'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="construction_variation_view_search" model="ir.ui.view">
+        <field name="name">construction.variation.search</field>
+        <field name="model">construction.variation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="project_id"/>
+                <filter name="pending" string="Pending" domain="[('state', 'in', ('draft', 'submitted'))]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="group_project" string="Job" context="{'group_by': 'project_id'}"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_origin" string="Origin" context="{'group_by': 'origin'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="construction_variation_action" model="ir.actions.act_window">
+        <field name="name">Variations</field>
+        <field name="res_model">construction.variation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a variation</p>
+            <p>Price changes to the contract scope, submit them to the client and, once approved, they flow into the contract sum, the claim schedule, the budget and the programme.</p>
+        </field>
+    </record>
+
+    <menuitem id="construction_variation_menu" action="construction_variation_action"
+              parent="construction.construction_menu_commercial" sequence="10"/>
+</odoo>

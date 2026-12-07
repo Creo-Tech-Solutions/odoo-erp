@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="construction_safety_incident_view_form" model="ir.ui.view">
+        <field name="name">construction.safety.incident.form</field>
+        <field name="model">construction.safety.incident</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_investigate" string="Start Investigation" type="object" class="btn-primary" invisible="state != 'reported'"/>
+                    <button name="action_close" string="Close" type="object" invisible="state != 'investigating'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="not is_notifiable">
+                        Notifiable incident: notify the WHS regulator immediately and preserve the site.
+                    </div>
+                    <div class="oe_title">
+                        <div class="text-muted"><field name="name" readonly="1"/></div>
+                        <h1><field name="title" placeholder="e.g. Worker slipped on wet formwork"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="date"/>
+                            <field name="location"/>
+                            <field name="incident_type"/>
+                            <field name="severity"/>
+                        </group>
+                        <group>
+                            <field name="person_involved"/>
+                            <field name="partner_id"/>
+                            <field name="reported_by_id"/>
+                            <field name="is_notifiable"/>
+                            <field name="regulator_reference" invisible="not is_notifiable"/>
+                            <field name="lost_time" invisible="incident_type != 'injury'"/>
+                            <field name="days_lost" invisible="not lost_time"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description" string="What Happened">
+                            <field name="description"/>
+                        </page>
+                        <page name="immediate" string="Immediate Action">
+                            <field name="immediate_action"/>
+                        </page>
+                        <page name="investigation" string="Investigation">
+                            <field name="root_cause"/>
+                        </page>
+                        <page name="corrective" string="Corrective Actions">
+                            <field name="corrective_action"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="construction_safety_incident_view_list" model="ir.ui.view">
+        <field name="name">construction.safety.incident.list</field>
+        <field name="model">construction.safety.incident</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_notifiable">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="project_id"/>
+                <field name="title"/>
+                <field name="incident_type"/>
+                <field name="severity" widget="badge" decoration-warning="severity == 'medium'" decoration-danger="severity in ('high', 'critical')"/>
+                <field name="is_notifiable" optional="show"/>
+                <field name="lost_time" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="construction_safety_incident_view_search" model="ir.ui.view">
+        <field name="name">construction.safety.incident.search</field>
+        <field name="model">construction.safety.incident</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="project_id"/>
+                <filter name="open" string="Open" domain="[('state', '!=', 'closed')]"/>
+                <filter name="notifiable" string="Notifiable" domain="[('is_notifiable', '=', True)]"/>
+                <filter name="lti" string="Lost Time Injuries" domain="[('lost_time', '=', True)]"/>
+                <filter name="group_type" string="Type" context="{'group_by': 'incident_type'}"/>
+                <filter name="group_project" string="Job" context="{'group_by': 'project_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="construction_safety_incident_view_graph" model="ir.ui.view">
+        <field name="name">construction.safety.incident.graph</field>
+        <field name="model">construction.safety.incident</field>
+        <field name="arch" type="xml">
+            <graph type="bar" stacked="1">
+                <field name="date" interval="month"/>
+                <field name="incident_type"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="construction_safety_incident_action" model="ir.actions.act_window">
+        <field name="name">WHS Incidents</field>
+        <field name="res_model">construction.safety.incident</field>
+        <field name="view_mode">list,form,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No incidents recorded</p>
+            <p>Report injuries, near misses, damage and environmental incidents, investigate root causes and track corrective actions.</p>
+        </field>
+    </record>
+
+    <menuitem id="construction_safety_incident_menu" action="construction_safety_incident_action"
+              parent="construction.construction_menu_site" sequence="40"/>
+</odoo>

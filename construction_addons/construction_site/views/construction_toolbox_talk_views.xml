@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="construction_toolbox_talk_view_form" model="ir.ui.view">
+        <field name="name">construction.toolbox.talk.form</field>
+        <field name="model">construction.toolbox.talk</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Working at heights – scaffold inspection"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="presenter_id"/>
+                            <field name="attendee_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="content" string="Discussion">
+                            <field name="content"/>
+                        </page>
+                        <page name="attendance" string="Attendance">
+                            <field name="attendee_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="partner_id"/>
+                                    <field name="signed"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="construction_toolbox_talk_view_list" model="ir.ui.view">
+        <field name="name">construction.toolbox.talk.list</field>
+        <field name="model">construction.toolbox.talk</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date"/>
+                <field name="project_id"/>
+                <field name="name"/>
+                <field name="presenter_id" widget="many2one_avatar_user"/>
+                <field name="attendee_count" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="construction_toolbox_talk_action" model="ir.actions.act_window">
+        <field name="name">Toolbox Talks</field>
+        <field name="res_model">construction.toolbox.talk</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="construction_toolbox_talk_menu" action="construction_toolbox_talk_action"
+              parent="construction.construction_menu_site" sequence="50"/>
+</odoo>

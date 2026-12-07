@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="construction_menu_root" name="Construction" sequence="1"
+              web_icon="construction,static/description/icon.png"
+              groups="group_construction_user"/>
+    <menuitem id="construction_menu_jobs" name="Jobs" parent="construction_menu_root" sequence="10"/>
+    <menuitem id="construction_menu_estimating" name="Estimating" parent="construction_menu_root" sequence="20"/>
+    <menuitem id="construction_menu_commercial" name="Commercial" parent="construction_menu_root" sequence="30"/>
+    <menuitem id="construction_menu_site" name="Site" parent="construction_menu_root" sequence="40"/>
+    <menuitem id="construction_menu_reporting" name="Reporting" parent="construction_menu_root" sequence="80"/>
+    <menuitem id="construction_menu_config" name="Configuration" parent="construction_menu_root" sequence="90"
+              groups="group_construction_manager"/>
+</odoo>

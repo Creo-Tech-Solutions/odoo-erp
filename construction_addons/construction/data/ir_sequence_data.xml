@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_construction_job" model="ir.sequence">
+        <field name="name">Construction Job</field>
+        <field name="code">construction.job</field>
+        <field name="prefix">JOB-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_construction_estimate" model="ir.sequence">
+        <field name="name">Construction Estimate</field>
+        <field name="code">construction.estimate</field>
+        <field name="prefix">EST-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_project_view_form_construction" model="ir.ui.view">
+        <field name="name">project.project.form.construction.inherit.subcontract</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="construction.project_project_view_form_construction"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button class="oe_stat_button" type="object" name="action_view_subcontracts" icon="fa-users">
+                    <field string="Subcontracts" name="subcontract_count" widget="statinfo"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

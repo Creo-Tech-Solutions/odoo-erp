@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="construction_rfi_view_form" model="ir.ui.view">
+        <field name="name">construction.rfi.form</field>
+        <field name="model">construction.rfi</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_issue" string="Issue RFI" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_answer" string="Mark Answered" type="object" class="btn-primary" invisible="state != 'open'"/>
+                    <button name="action_close" string="Close" type="object" invisible="state != 'answered'"/>
+                    <button name="action_reopen" string="Reopen" type="object" invisible="state not in ('answered', 'closed')"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" invisible="not is_overdue"/>
+                    <div class="oe_title">
+                        <div class="text-muted"><field name="name" readonly="1"/></div>
+                        <h1><field name="subject" placeholder="e.g. Clarify beam size at grid C/4"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="assigned_partner_id"/>
+                            <field name="raised_by_id"/>
+                            <field name="drawing_reference"/>
+                            <field name="cost_code_id"/>
+                        </group>
+                        <group>
+                            <field name="priority" widget="priority"/>
+                            <field name="date_issued"/>
+                            <field name="date_required"/>
+                            <field name="date_answered"/>
+                            <field name="is_overdue" invisible="1"/>
+                            <field name="cost_impact"/>
+                            <field name="time_impact"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="question" string="Question">
+                            <field name="question" placeholder="What information do you need?"/>
+                            <separator string="Proposed Solution"/>
+                            <field name="proposed_solution"/>
+                        </page>
+                        <page name="answer" string="Response">
+                            <field name="answer" placeholder="Consultant's response..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="construction_rfi_view_list" model="ir.ui.view">
+        <field name="name">construction.rfi.list</field>
+        <field name="model">construction.rfi</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_overdue" decoration-muted="state == 'closed'">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="subject"/>
+                <field name="priority" widget="priority" optional="show"/>
+                <field name="assigned_partner_id"/>
+                <field name="date_issued" optional="show"/>
+                <field name="date_required"/>
+                <field name="is_overdue" column_invisible="True"/>
+                <field name="cost_impact" optional="show"/>
+                <field name="time_impact" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'open'" decoration-success="state in ('answered', 'closed')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="construction_rfi_view_search" model="ir.ui.view">
+        <field name="name">construction.rfi.search</field>
+        <field name="model">construction.rfi</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="subject"/>
+                <field name="project_id"/>
+                <field name="assigned_partner_id"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('draft', 'open'))]"/>
+                <filter name="overdue" string="Overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter name="impact" string="Cost or Time Impact" domain="['|', ('cost_impact', '=', True), ('time_impact', '=', True)]"/>
+                <filter name="group_project" string="Job" context="{'group_by': 'project_id'}"/>
+                <filter name="group_assigned" string="Directed To" context="{'group_by': 'assigned_partner_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="construction_rfi_action" model="ir.actions.act_window">
+        <field name="name">RFIs</field>
+        <field name="res_model">construction.rfi</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Raise a request for information</p>
+            <p>Ask the design team to clarify drawings or specifications, track the response time and flag cost or time impacts.</p>
+        </field>
+    </record>
+
+    <menuitem id="construction_rfi_menu" action="construction_rfi_action"
+              parent="construction.construction_menu_site" sequence="20"/>
+</odoo>

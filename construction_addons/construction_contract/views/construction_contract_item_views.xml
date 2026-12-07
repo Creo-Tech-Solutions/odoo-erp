@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="construction_contract_item_view_list" model="ir.ui.view">
+        <field name="name">construction.contract.item.list</field>
+        <field name="model">construction.contract.item</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-info="variation_id">
+                <field name="sequence" widget="handle"/>
+                <field name="project_id" column_invisible="context.get('default_project_id')"/>
+                <field name="name"/>
+                <field name="cost_code_id" optional="show"/>
+                <field name="variation_id" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount" sum="Total"/>
+                <field name="claimed_to_date" sum="Total"/>
+                <field name="percent_claimed" widget="progressbar"/>
+                <field name="remaining_amount" sum="Total" optional="show"/>
+            </list>
+        </field>
+    </record>
+</odoo>

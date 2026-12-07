@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_project_view_form_construction" model="ir.ui.view">
+        <field name="name">project.project.form.construction.inherit.contract</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="construction.project_project_view_form_construction"/>
+        <field name="arch" type="xml">
+            <field name="construction_phase" position="before">
+                <button name="action_new_progress_claim" string="New Progress Claim" type="object"
+                        invisible="construction_phase in ('tender', 'closed')" groups="construction.group_construction_manager"/>
+                <button name="action_open_retention_release" string="Release Retention" type="object"
+                        invisible="construction_phase not in ('practical_completion', 'defects_liability', 'closed') or not retention_held"
+                        groups="construction.group_construction_manager"/>
+            </field>
+            <div name="button_box" position="inside">
+                <button class="oe_stat_button" type="object" name="action_view_variations" icon="fa-exchange">
+                    <field string="Variations" name="variation_count" widget="statinfo"/>
+                </button>
+                <button class="oe_stat_button" type="object" name="action_view_progress_claims" icon="fa-money">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="percent_claimed" widget="integer" nolabel="1"/>%</span>
+                        <span class="o_stat_text">Claimed</span>
+                    </div>
+                </button>
+            </div>
+            <field name="revised_contract_sum" position="before">
+                <field name="approved_variation_amount"/>
+                <field name="pending_variation_amount" decoration-warning="pending_variation_amount"/>
+            </field>
+            <field name="revised_contract_sum" position="after">
+                <field name="claimed_to_date"/>
+                <field name="remaining_to_claim"/>
+                <field name="retention_held"/>
+            </field>
+            <page name="budget" position="before">
+                <page name="contract_schedule" string="Schedule of Values">
+                    <field name="contract_item_ids" context="{'default_project_id': id}"
+                           readonly="construction_phase == 'closed'"/>
+                    <group string="Claims &amp; Retention">
+                        <group>
+                            <field name="retention_percent"/>
+                            <field name="retention_cap_percent"/>
+                            <field name="retention_released"/>
+                        </group>
+                        <group>
+                            <field name="claim_payment_days"/>
+                            <field name="claim_day_of_month"/>
+                            <field name="certified_to_date"/>
+                        </group>
+                    </group>
+                </page>
+            </page>
+            <field name="practical_completion_date" position="after">
+                <field name="extension_of_time_days"/>
+                <field name="adjusted_completion_date"/>
+            </field>
+        </field>
+    </record>
+</odoo>

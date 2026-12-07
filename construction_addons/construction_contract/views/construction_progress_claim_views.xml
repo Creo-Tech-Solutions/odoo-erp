@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="construction_progress_claim_view_form" model="ir.ui.view">
+        <field name="name">construction.progress.claim.form</field>
+        <field name="model">construction.progress.claim</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" string="Submit Claim" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_certify" string="Record Payment Schedule" type="object" class="btn-primary" invisible="state != 'submitted'"/>
+                    <button name="action_create_invoice" string="Create Tax Invoice" type="object" class="btn-primary" invisible="state != 'certified'"/>
+                    <button name="action_refresh_lines" string="Refresh from Contract" type="object" invisible="state != 'draft'"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state not in ('submitted', 'certified', 'cancelled')"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ('cancelled', 'invoiced')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,certified,invoiced"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_view_invoice" icon="fa-file-text-o" invisible="not invoice_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Tax Invoice</span>
+                                <span class="o_stat_value"><field name="payment_state" nolabel="1"/></span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id" readonly="state != 'draft' or id"/>
+                            <field name="partner_id"/>
+                            <field name="claim_number"/>
+                            <field name="invoice_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="claim_date" readonly="state != 'draft'"/>
+                            <field name="period_end" readonly="state != 'draft'"/>
+                            <field name="due_date"/>
+                            <field name="sopa_statement"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Claim Breakdown">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom" create="0" delete="0" decoration-info="is_variation">
+                                    <field name="sequence" column_invisible="True"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="is_variation" column_invisible="True"/>
+                                    <field name="contract_item_id" column_invisible="True"/>
+                                    <field name="name"/>
+                                    <field name="contract_value" sum="Total"/>
+                                    <field name="previous_percent" string="Prev %" widget="float" options="{'digits': [16, 1]}"/>
+                                    <field name="previous_value" sum="Total"/>
+                                    <field name="percent_complete" string="% to Date"/>
+                                    <field name="value_to_date" sum="Total"/>
+                                    <field name="this_period_value" sum="Total"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group string="Retention">
+                                    <field name="retention_percent"/>
+                                    <field name="retention_cap_amount"/>
+                                    <field name="previous_retention"/>
+                                    <field name="retention_to_date"/>
+                                </group>
+                                <group class="oe_subtotal_footer">
+                                    <field name="contract_value"/>
+                                    <field name="gross_to_date"/>
+                                    <field name="previous_gross"/>
+                                    <field name="this_period_gross"/>
+                                    <field name="retention_this_claim"/>
+                                    <field name="net_claim" class="oe_subtotal_footer_separator"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page name="schedule" string="Payment Schedule" invisible="state == 'draft'">
+                            <group>
+                                <group>
+                                    <field name="certified_date" readonly="state not in ('submitted', 'certified')"/>
+                                    <field name="certified_amount" readonly="state not in ('submitted', 'certified')"/>
+                                </group>
+                                <group>
+                                    <field name="certification_note" readonly="state not in ('submitted', 'certified')"/>
+                                </group>
+                            </group>
+                            <p class="text-muted">
+                                Record the client's payment schedule. If the scheduled amount differs from the amount claimed,
+                                an adjustment line is added to the tax invoice.
+                            </p>
+                        </page>
+                        <page name="notes" string="Notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="construction_progress_claim_view_list" model="ir.ui.view">
+        <field name="name">construction.progress.claim.list</field>
+        <field name="model">construction.progress.claim</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="project_id" column_invisible="context.get('default_project_id')"/>
+                <field name="partner_id" optional="show"/>
+                <field name="claim_date"/>
+                <field name="period_end" optional="hide"/>
+                <field name="due_date"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="percent_complete" string="% Complete" widget="progressbar" optional="show"/>
+                <field name="this_period_gross" sum="Total"/>
+                <field name="retention_this_claim" sum="Total" optional="show"/>
+                <field name="net_claim" sum="Total"/>
+                <field name="certified_amount" sum="Total"/>
+                <field name="payment_state" widget="badge" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'submitted'" decoration-warning="state == 'certified'" decoration-success="state == 'invoiced'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="construction_progress_claim_view_search" model="ir.ui.view">
+        <field name="name">construction.progress.claim.search</field>
+        <field name="model">construction.progress.claim</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="partner_id"/>
+                <filter name="to_action" string="Awaiting Action" domain="[('state', 'in', ('draft', 'submitted', 'certified'))]"/>
+                <filter name="overdue" string="Overdue" domain="[('state', 'in', ('submitted', 'certified')), ('due_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="group_project" string="Job" context="{'group_by': 'project_id'}"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_month" string="Month" context="{'group_by': 'claim_date:month'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="construction_progress_claim_view_graph" model="ir.ui.view">
+        <field name="name">construction.progress.claim.graph</field>
+        <field name="model">construction.progress.claim</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="claim_date" interval="month"/>
+                <field name="this_period_gross" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="construction_progress_claim_action" model="ir.actions.act_window">
+        <field name="name">Progress Claims</field>
+        <field name="res_model">construction.progress.claim</field>
+        <field name="view_mode">list,form,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first progress claim</p>
+            <p>Claims are built from the job's schedule of values. Enter % complete per item; previous claims, retention and the amount due are calculated for you.</p>
+        </field>
+    </record>
+
+    <menuitem id="construction_progress_claim_menu" action="construction_progress_claim_action"
+              parent="construction.construction_menu_commercial" sequence="20"/>
+</odoo>

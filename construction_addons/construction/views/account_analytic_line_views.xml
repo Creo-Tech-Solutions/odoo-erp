@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_timesheet_line_tree" model="ir.ui.view">
+        <field name="name">account.analytic.line.list.inherit.construction</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_tree"/>
+        <field name="arch" type="xml">
+            <field name="task_id" position="after">
+                <field name="construction_cost_code_id" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="construction_timesheet_action" model="ir.actions.act_window">
+        <field name="name">Labour Timesheets</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="view_id" ref="hr_timesheet.hr_timesheet_line_tree"/>
+        <field name="domain">[('project_id.is_construction_job', '=', True), ('employee_id', '!=', False)]</field>
+        <field name="context">{'is_timesheet': 1}</field>
+    </record>
+
+    <menuitem id="construction_timesheet_menu" action="construction_timesheet_action"
+              parent="construction_menu_site" sequence="90"/>
+</odoo>

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="construction_site_diary_view_form" model="ir.ui.view">
+        <field name="name">construction.site.diary.form</field>
+        <field name="model">construction.site.diary</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" string="Submit Diary" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_reset_draft" string="Reopen" type="object" invisible="state != 'submitted'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="project_id" readonly="state == 'submitted'" placeholder="Job"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state == 'submitted'"/>
+                            <field name="author_id"/>
+                            <field name="site_closed"/>
+                        </group>
+                        <group string="Weather">
+                            <field name="weather"/>
+                            <field name="temperature_max"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="labour" string="Labour on Site">
+                            <field name="labour_line_ids" readonly="state == 'submitted'">
+                                <list editable="bottom">
+                                    <field name="partner_id"/>
+                                    <field name="cost_code_id"/>
+                                    <field name="headcount" sum="Total"/>
+                                    <field name="hours"/>
+                                    <field name="activity"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group>
+                                    <field name="total_workers"/>
+                                    <field name="total_hours"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page name="work" string="Work Performed">
+                            <field name="work_performed" readonly="state == 'submitted'" placeholder="Activities completed today, areas, progress..."/>
+                        </page>
+                        <page name="delays" string="Delays">
+                            <group>
+                                <group>
+                                    <field name="delay_hours"/>
+                                    <field name="delay_cause"/>
+                                </group>
+                            </group>
+                            <field name="delay_notes" placeholder="Facts of the delay: what, who, when, impact. Supports extension of time claims."/>
+                        </page>
+                        <page name="site" string="Plant, Deliveries &amp; Visitors">
+                            <group>
+                                <field name="plant_on_site"/>
+                                <field name="deliveries"/>
+                                <field name="visitors"/>
+                                <field name="safety_notes"/>
+                            </group>
+                        </page>
+                        <page name="photos" string="Photos">
+                            <field name="photo_ids" widget="many2many_binary"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="construction_site_diary_view_list" model="ir.ui.view">
+        <field name="name">construction.site.diary.list</field>
+        <field name="model">construction.site.diary</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="site_closed">
+                <field name="date"/>
+                <field name="project_id"/>
+                <field name="author_id" widget="many2one_avatar_user"/>
+                <field name="weather"/>
+                <field name="site_closed" optional="show"/>
+                <field name="total_workers" sum="Total"/>
+                <field name="total_hours" sum="Total" optional="show"/>
+                <field name="delay_hours" sum="Total"/>
+                <field name="delay_cause" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'submitted'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="construction_site_diary_view_calendar" model="ir.ui.view">
+        <field name="name">construction.site.diary.calendar</field>
+        <field name="model">construction.site.diary</field>
+        <field name="arch" type="xml">
+            <calendar date_start="date" mode="month" color="project_id" quick_create="0">
+                <field name="project_id"/>
+                <field name="weather"/>
+                <field name="total_workers"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="construction_site_diary_view_search" model="ir.ui.view">
+        <field name="name">construction.site.diary.search</field>
+        <field name="model">construction.site.diary</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="project_id"/>
+                <field name="author_id"/>
+                <filter name="with_delays" string="With Delays" domain="[('delay_hours', '>', 0)]"/>
+                <filter name="site_closed" string="Site Closed" domain="[('site_closed', '=', True)]"/>
+                <filter name="date" string="Date" date="date"/>
+                <filter name="group_project" string="Job" context="{'group_by': 'project_id'}"/>
+                <filter name="group_cause" string="Delay Cause" context="{'group_by': 'delay_cause'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="construction_site_diary_action" model="ir.actions.act_window">
+        <field name="name">Site Diaries</field>
+        <field name="res_model">construction.site.diary</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record today's site diary</p>
+            <p>Weather, labour on site, work performed and delays. A complete diary is your best evidence for extension of time claims.</p>
+        </field>
+    </record>
+
+    <menuitem id="construction_site_diary_menu" action="construction_site_diary_action"
+              parent="construction.construction_menu_site" sequence="10"/>
+</odoo>
